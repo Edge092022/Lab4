@@ -340,3 +340,40 @@ main {
   outline: 3px solid #0b57d0;
   outline-offset: 2px;
 }
+
+/* H2 Lightbox (<dialog>) */
+.lightbox {
+  max-width: min(90vw, 900px);
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+}
+
+.lightbox::backdrop {
+  background: rgb(0 0 0 / 0.7);
+}
+
+.lightbox-body {
+  position: relative;
+  padding: 1rem;
+}
+
+.lightbox-body h2 {
+  margin: 0 3rem 0.75rem 0;
+}
+
+.lightbox-body img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.lightbox-close {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  width: 2.75rem;
+  height: 2.75rem; /* 44px vùng chạm */
+  font-size: 1.25rem;
+  cursor: pointer;
+}

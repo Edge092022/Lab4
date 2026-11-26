@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
-import { render, screen, within, fireEvent } from '@testing-library/react';
+import { render, screen, within, fireEvent, act } from '@testing-library/react';
 import { MemoryRouter, useLocation } from 'react-router';
 import App from '../App.jsx';
 import { photos } from './photos.js';
@@ -128,7 +128,7 @@ describe('Gallery — lightbox theo ?photoId', () => {
   it('Esc (sự kiện close của dialog) → xoá photoId', () => {
     renderAt('/gallery?photoId=team');
     const dialog = screen.getByRole('dialog');
-    dialog.close(); // trình duyệt gọi close() khi nhấn Esc
+    act(() => dialog.close()); // trình duyệt gọi close() khi nhấn Esc; ngoài fireEvent nên phải tự bọc act
     expect(location()).toBe('/gallery');
     expect(screen.getByRole('button', { name: byId('team').alt })).toHaveFocus();
   });
