@@ -2,6 +2,7 @@ import { Fragment } from 'react';
 import { useParams } from 'react-router';
 import { findDossier } from './dossiers.js';
 import NotFound from '../NotFound.jsx';
+import AppealForm from './AppealForm.jsx';
 
 const dateFormat = new Intl.DateTimeFormat('vi-VN', {
   dateStyle: 'short',
@@ -37,6 +38,8 @@ export default function DossierView() {
           </Fragment>
         ))}
       </dl>
+      {/* key: đổi tuyển thủ → form mới, không mang dữ liệu đơn cũ sang */}
+      <AppealForm key={dossier.playerID} playerID={dossier.playerID} />
     </section>
   );
 }
