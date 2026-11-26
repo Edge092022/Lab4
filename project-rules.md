@@ -36,9 +36,7 @@
 
 ## 2. Quy tắc cho AI agent
 
-1. **Làm từng task một** theo thứ tự trong `TASK_DECOMPOSITION.md`. Xong một task → chạy test → khi **xanh** thì `git commit` với **đúng** message trong bảng WBS. **Không** thêm `Co-Authored-By` hay bất kỳ dòng ghi công AI nào. Người dùng review `git log` + diff trước khi push.
-   - Exercise (Phần 1): người dùng tự commit.
-   - Homework (Phần 2): AI được commit theo luật trên.
+1. **Làm từng task một** theo thứ tự trong `TASK_DECOMPOSITION.md`. AI được tạo folder/file, cài package, chạy test, chạy seed. Xong một task → chạy test → **DỪNG**, báo lại: file đã đổi, kết quả test, lệnh `git add` cần chạy và commit message đúng theo bảng WBS. **AI KHÔNG chạy `git commit` / `git push`** — người dùng review diff rồi tự commit. Không thêm `Co-Authored-By` hay ghi công AI.
 2. Không làm trước task tiếp theo, không gộp nhiều task vào một lần.
 3. Mỗi task đi theo **vòng lặp 4 bước Contract-First**:
    1. **Contract** — nêu interface/props/API shape.
