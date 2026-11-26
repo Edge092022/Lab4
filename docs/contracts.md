@@ -156,3 +156,55 @@ CATEGORIES = [{ id, label }]                // nature "Thiên nhiên", city "Th�
 - Mở ảnh: `setSearchParams` dạng **push** (Back đóng được dialog); đóng: **replace**.
 - Nút đóng dialog chỉ có icon `✕` → `aria-label="Đóng"`. Dialog có `aria-labelledby` trỏ tới tiêu đề ảnh.
 - Thumbnail nhận focus lại: tìm bằng `photoId` vừa đóng (không phụ thuộc ref lưu lúc bấm → đúng cả khi mở bằng deep link).
+
+---
+
+## H3. Swipe Deck "Hẹn Hò Nhưng Không Yêu"
+
+### Model (Mongoose 8) — `server/models/`
+
+```ts
+Profile = { _id: string, name: string, age: number (18–100), bio: string, photo: string }  // seed: npm run seed (10 bản)
+Swipe   = { _id: string, profileId: string (ObjectId → Profile), direction: "left" | "right" | "up", createdAt: string }
+```
+
+Kết nối: `await mongoose.connect(process.env.MONGODB_URI)` — không flag cũ; thiếu biến → throw khi khởi động. Đọc dùng `.lean()`.
+
+### API
+
+```
+GET    /api/profiles     200 → Profile[]   (.lean(), thứ tự seed)
+POST   /api/swipe        body { profileId, direction }
+                         400 → { error }   // thiếu field, direction ∉ {left,right,up}, profileId không phải ObjectId
+                         404 → { error: "Unknown profile" }   // ObjectId hợp lệ nhưng không có profile
+                         201 → Swipe
+DELETE /api/swipe/:id    204 (không body)
+                         404 → { error: "Swipe not found" }   // id không tồn tại HOẶC không phải ObjectId (CastError không thành 500)
+```
+
+### Client — `client/src/swipe/`
+
+```ts
+score(history: Swipe[]) → number      // hàm thuần: right +10 · up +20 · left −5; [] → 0
+remainingDeck(profiles, history)      // profiles chưa có profileId trong history, giữ thứ tự
+history: Swipe[]                       // useState, stack: push khi swipe, pop phần tử CUỐI khi undo (LIFO)
+```
+
+Input (đều ra cùng một hàm `swipe(direction)`):
+
+| Nguồn     | left (Nope ✕) | right (Like ♥) | up (Super ★) | undo (↶)   |
+| --------- | ------------- | -------------- | ------------ | ---------- |
+| Pointer   | dx < −50      | dx > 50        | dy < −50     | —          |
+| Bàn phím  | `ArrowLeft`   | `ArrowRight`   | `ArrowUp`    | `Backspace`|
+| Nút       | `aria-label="Bỏ qua"` | `aria-label="Thích"` | `aria-label="Siêu thích"` | `aria-label="Hoàn tác"` |
+
+- Vùng swipe: `touch-action: none` + `setPointerCapture`. Ưu tiên trục có độ lệch lớn hơn; dưới ngưỡng 50px → không swipe.
+- Deck hết → không swipe được, vẫn undo được. History rỗng → undo không làm gì.
+
+### Đồng bộ server (H3.5)
+
+- Tải profile: `fetch('/api/profiles', { signal })` trong effect có `AbortController` + cleanup.
+- Swipe: **optimistic** push vào history → POST; lỗi → bỏ swipe đó khỏi history (rollback) + `role="alert"`.
+- Undo: pop → `DELETE /api/swipe/:id`; lỗi → đưa lại vào cuối history (rollback) + `role="alert"`.
+
+**Chốt chi tiết (đề xuất):** 404 cho `profileId` không tồn tại; DELETE id sai định dạng → 404 (không 400); server không chặn swipe trùng profile (client đã loại khỏi deck).
