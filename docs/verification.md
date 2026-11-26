@@ -82,3 +82,34 @@ Mỗi dòng: thao tác → kỳ vọng → thực tế (Network status + Console
 ## D. Kết luận
 
 `controller.abort()` (gọi trong cleanup của `useEffect` khi đổi kênh) dùng để tiết kiệm băng thông và huỷ kết nối mạng — thấy rõ ở mục B: 3 request đầu bị `ERR_ABORTED`. Còn guard `if (signal.aborted) return;` là chốt chặn cuối cùng ở tầng logic JavaScript: kể cả khi response cũ đã về tới nơi đúng lúc vừa đổi kênh (abort không còn kịp huỷ), nó vẫn đảm bảo không bao giờ gọi `setState` từ một request đã hết hiệu lực.
+
+---
+
+# Verification log — H2 Gallery (Task H2.5: Lighthouse)
+
+**Điều kiện đo:** production build (`npm run build && npm run preview` → `http://localhost:4173`), **không** đo dev server.
+Lighthouse 13.6.0 CLI, Chrome headless, cấu hình mặc định (mobile, throttling giả lập). Ngày đo: 26/11/2026.
+
+| URL                                     | Performance | Accessibility | Best Practices | SEO | LCP   | CLS | TBT   |
+| --------------------------------------- | ----------- | ------------- | -------------- | --- | ----- | --- | ----- |
+| `/gallery`                              | **100**     | **100**       | 100            | 100 | 1.7 s | 0   | 20 ms |
+| `/gallery?category=city&photoId=bridge` | **100**     | **100**       | 100            | 100 | 1.6 s | 0   | 10 ms |
+
+Báo cáo đầy đủ: [`docs/lighthouse/gallery.html`](lighthouse/gallery.html), [`docs/lighthouse/gallery-dialog.html`](lighthouse/gallery-dialog.html).
+
+**Lần đo đầu → sửa:**
+
+| Lần 1                                                     | Nguyên nhân                                                  | Sửa                                              |
+| --------------------------------------------------------- | ------------------------------------------------------------ | ------------------------------------------------ |
+| Perf 100 · A11y 100 · BP 96 · SEO 83                      |                                                              |                                                  |
+| BP: `errors-in-console` — `GET /favicon.ico` 404          | Không có favicon                                             | `<link rel="icon" href="data:," />` trong `index.html` |
+| SEO: `meta-description`                                   | Thiếu thẻ                                                    | Thêm `<meta name="description">`                 |
+| SEO: `robots-txt` không hợp lệ                            | Preview trả `index.html` cho `/robots.txt` (SPA fallback)    | Thêm `client/public/robots.txt`                  |
+
+**Vì sao Performance/CLS đạt từ đầu (thiết kế ở H2.1–H2.4):** ảnh WebP 3–6 KB; `width`/`height` thật trên mọi `<img>` → CLS 0; ảnh đầu `loading="eager"`, còn lại `lazy`; không thư viện lightbox (dùng `<dialog>` gốc).
+**Accessibility:** thumbnail là `<button>` có tên từ `alt`; filter có `aria-current="page"`; dialog `aria-labelledby` tiêu đề ảnh; nút `✕` có `aria-label="Đóng"`; vùng chạm ≥ 24px; `focus-visible` rõ.
+
+**Ảnh chụp màn hình (người làm lab tự chụp từ DevTools → Lighthouse, lưu vào `docs/img/`):**
+
+- [ ] `h2-lighthouse-gallery.png`
+- [ ] `h2-lighthouse-gallery-dialog.png`
