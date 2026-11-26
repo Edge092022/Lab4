@@ -7,6 +7,7 @@ import ForumPage from './forum/ForumPage.jsx';
 import DossierLayout from './tribunal/DossierLayout.jsx';
 import DossierView from './tribunal/DossierView.jsx';
 import GalleryPage from './gallery/GalleryPage.jsx';
+import SwipePage from './swipe/SwipePage.jsx';
 import NotFound from './NotFound.jsx';
 import { navLinkClass } from './navLinkClass.js';
 
@@ -26,6 +27,7 @@ function RootLayout() {
           <NavLink to="/forum/nasa" className={navLinkClass}>Forum</NavLink>
           <NavLink to="/dossier" className={navLinkClass}>Tribunal</NavLink>
           <NavLink to="/gallery" className={navLinkClass}>Gallery</NavLink>
+          <NavLink to="/swipe" className={navLinkClass}>Swipe</NavLink>
         </nav>
       </header>
       <Outlet />
@@ -56,7 +58,8 @@ export default function App() {
           <Route path=":playerID" element={<DossierView />} />
         </Route>
         <Route path="gallery" element={<main><GalleryPage /></main>} />
-        <Route path="*"element={<main><NotFound /></main>} />
+        <Route path="swipe" element={<main><SwipePage /></main>} />
+        <Route path="*" element={<main><NotFound /></main>} />
       </Route>
     </Routes>
   );

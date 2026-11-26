@@ -16,22 +16,46 @@ function directionFromDrag(dx, dy) {
 }
 
 // Nguồn sự thật duy nhất: `history` (stack). Điểm và deck còn lại tính lại mỗi render.
-export default function SwipeDeck({ profiles }) {
+// `api` (tuỳ chọn): { postSwipe, deleteSwipe } → lưu server, optimistic + rollback khi lỗi.
+export default function SwipeDeck({ profiles, api = null }) {
   const [history, setHistory] = useState([]);
+  const [syncError, setSyncError] = useState(null);
   const [drag, setDrag] = useState(null); // { pointerId, x, y, dx, dy } — chỉ để vẽ thẻ khi kéo
 
   const deck = remainingDeck(profiles, history);
   const top = deck[0];
   const total = score(history);
+  const last = history.at(-1);
+  // Swipe cuối còn chờ POST → chưa có _id server để DELETE → chưa cho undo.
+  const canUndo = Boolean(last) && !last.pending;
 
   function swipe(direction) {
     if (!top) return;
-    setHistory((prev) => [...prev, { _id: crypto.randomUUID(), profileId: top._id, direction }]);
+    const tempId = crypto.randomUUID();
+    const entry = { _id: tempId, profileId: top._id, direction, pending: Boolean(api) };
+    setSyncError(null);
+    setHistory((prev) => [...prev, entry]); // optimistic
+    if (!api) return;
+    api
+      .postSwipe(entry.profileId, direction)
+      .then((saved) => {
+        setHistory((prev) => prev.map((s) => (s._id === tempId ? { ...s, _id: saved._id, pending: false } : s)));
+      })
+      .catch((err) => {
+        setHistory((prev) => prev.filter((s) => s._id !== tempId)); // rollback
+        setSyncError(`Không lưu được lượt swipe: ${err.message}`);
+      });
   }
 
   function undo() {
-    // LIFO: bỏ phần tử cuối. Rỗng → giữ nguyên tham chiếu (không render thừa).
-    setHistory((prev) => (prev.length ? prev.slice(0, -1) : prev));
+    if (!canUndo) return;
+    setSyncError(null);
+    setHistory((prev) => prev.slice(0, -1)); // LIFO: bỏ phần tử cuối
+    if (!api) return;
+    api.deleteSwipe(last._id).catch((err) => {
+      setHistory((prev) => [...prev, last]); // rollback: đưa lại lên đỉnh stack
+      setSyncError(`Không hoàn tác được: ${err.message}`);
+    });
   }
 
   function handleKeyDown(event) {
@@ -96,7 +120,7 @@ export default function SwipeDeck({ profiles }) {
         <button type="button" aria-label="Bỏ qua" disabled={!top} onClick={() => swipe('left')}>
           ✕
         </button>
-        <button type="button" aria-label="Hoàn tác" disabled={history.length === 0} onClick={undo}>
+        <button type="button" aria-label="Hoàn tác" disabled={!canUndo} onClick={undo}>
           ↶
         </button>
         <button type="button" aria-label="Siêu thích" disabled={!top} onClick={() => swipe('up')}>
@@ -106,6 +130,11 @@ export default function SwipeDeck({ profiles }) {
           ♥
         </button>
       </div>
+      {syncError && (
+        <p role="alert" className="field-error">
+          {syncError}
+        </p>
+      )}
       <p className="swipe-hint">Phím tắt: ← bỏ qua · → thích · ↑ siêu thích · Backspace hoàn tác</p>
     </section>
   );
