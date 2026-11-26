@@ -17,6 +17,12 @@
 | 6   | 3.3            | `Race condition` — test unmount không bắt được lỗi thiếu guard  | Thấp       | Đã ghi nhận, có test khác bù           |
 | 7   | 1.1–1.4        | `Khác` — liệt kê file đã exclude vào kế hoạch commit            | Thấp       | Đã sửa                                 |
 | 8   | 1.4            | `Khác` — lazy chunk không có Error Boundary                     | Trung bình | Phát hiện khi kiểm chứng, chưa sửa     |
+| 9   | H1.3           | `Khác` — script sửa file đổi line ending LF → CRLF              | Thấp       | Đã sửa trước commit                    |
+| 10  | H2.3 → lộ H3.5 | `Khác` — Edit làm mất dấu cách trong JSX `<Route path="*"element=` | Thấp    | Đã sửa (commit 0e5b329)                |
+| 11  | H2.2 → lộ H2.4 | `Khác` — test gọi `dialog.close()` ngoài `act()`                | Trung bình | Đã sửa test                            |
+| 12  | H2.4           | `Khác` — khai báo trùng tên `openPhoto` (parse error)           | Thấp       | Đã sửa trước commit                    |
+| 13  | H1.2           | `Khác` — test 404 xanh ngay từ đầu (không fail-first)           | Thấp       | Đã ghi nhận                            |
+| 14  | H3.2/H3.3      | `Khác` — test API swipe commit cùng implementation              | Trung bình | Lệch quy trình, đã ghi nhận            |
 
 Loại lỗi: `Router v5 syntax` · `useEffect loop` · `Hallucinated API` · `Hardcoded secret` · `Mongoose callback` · `Missing a11y` · `Race condition` · `Khác`
 
@@ -167,3 +173,90 @@ Loại lỗi: `Router v5 syntax` · `useEffect loop` · `Hallucinated API` · `H
 - **Cách sửa (đề xuất):** bọc `<Suspense>` bằng một `ErrorBoundary` hiển thị thông báo + nút thử lại; thêm test mô phỏng `import()` reject.
 
 ---
+
+# Homework (H1–H3)
+
+> Mục #9–#14: AI liệt kê triệu chứng + cách sửa từ log thật. **"Cách phát hiện (kiểm chứng thủ công)"** và **"Phân tích"** do người làm lab tự viết.
+
+## Mục #9 — Script Python ghi lại file với line ending CRLF
+
+- **Task / Commit:** H1.3 — `feat: dossier routes and disproportionality matrix` (sửa trước khi commit)
+- **AI đã sinh ra:** dùng Python `open(p, 'w')` (text mode trên Windows) để chèn route vào `App.jsx` và sửa `App.test.jsx`; sau đó "sửa" bằng `sed 's/$/\r/'` (nghĩ file gốc là CRLF) → thành `\r\r\n`.
+- **Triệu chứng:** `git diff --stat` báo `App.jsx | 113 ++++----`, `App.test.jsx | 74 ++++----` — cả file bị đổi dù chỉ thêm vài dòng. Repo dùng LF.
+- **Cách sửa:** `sed -i 's/\r//g'` đưa về LF; diff còn `7 +` và `4 +-`. Các lần sau sửa bằng Edit hoặc Python với `newline=''`, kiểm tra bằng `file <path>` (không có "CRLF").
+- **Cách phát hiện (kiểm chứng thủ công):**
+  > _(người làm lab tự viết)_
+- **Phân tích:**
+  > _(người làm lab tự viết)_
+
+---
+
+## Mục #10 — Edit làm mất dấu cách: `<Route path="*"element={...}>`
+
+- **Task / Commit:** sinh ở H2.3 — `feat: gallery filters with search params` (57ede4a); sửa ở H3.5 — `feat: persist swipes to server` (0e5b329)
+- **AI đã sinh ra:** khi chèn route `gallery` trước route `*`, chuỗi thay thế không giữ dấu cách sau `path="*"`:
+  ```jsx
+  <Route path="*"element={<main><NotFound /></main>} />
+  ```
+- **Triệu chứng:** không lỗi runtime, test vẫn xanh (JSX parser chấp nhận) → lọt vào commit. Chỉ thấy khi đọc diff `App.jsx` ở H3.5.
+- **Cách sửa:** `<Route path="*" element={<main><NotFound /></main>} />`.
+- **Cách phát hiện (kiểm chứng thủ công):**
+  > _(người làm lab tự viết)_
+- **Phân tích:**
+  > _(người làm lab tự viết)_
+
+---
+
+## Mục #11 — Test Esc gọi `dialog.close()` ngoài `act()`
+
+- **Task / Commit:** sinh ở H2.2 — `test: add failing tests for gallery deep links` (2e435ff); sửa ở H2.4 — `feat: native dialog lightbox` (62c9789)
+- **AI đã sinh ra:**
+  ```jsx
+  dialog.close(); // trình duyệt gọi close() khi nhấn Esc
+  expect(location()).toBe('/gallery');
+  ```
+- **Triệu chứng:** sau khi implement Lightbox, đúng 1 test còn đỏ: `expected '/gallery?photoId=team' to be '/gallery'` — state update của React chưa được flush vì gọi ngoài `act()` (các test khác dùng `fireEvent` đã tự bọc `act`). Test đỏ **sai lý do** — code đúng.
+- **Cách sửa:** `act(() => dialog.close());`
+- **Cách phát hiện (kiểm chứng thủ công):**
+  > _(người làm lab tự viết)_
+- **Phân tích:**
+  > _(người làm lab tự viết)_
+
+---
+
+## Mục #12 — Khai báo trùng tên `openPhoto`
+
+- **Task / Commit:** H2.4 — `feat: native dialog lightbox` (sửa trước khi commit)
+- **AI đã sinh ra:** thêm `const openPhoto = photos.find(...)` trong `GalleryPage` trong khi đã có `function openPhoto(id)` từ H2.3.
+- **Triệu chứng:** `[PARSE_ERROR] Identifier 'openPhoto' has already been declared` → 7 file test đỏ (mọi file import `App.jsx`).
+- **Cách sửa:** đổi biến thành `activePhoto`.
+- **Cách phát hiện (kiểm chứng thủ công):**
+  > _(người làm lab tự viết)_
+- **Phân tích:**
+  > _(người làm lab tự viết)_
+
+---
+
+## Mục #13 — Test `/dossier/abc → 404` xanh ngay từ bước "fail test"
+
+- **Task / Commit:** H1.2 — `test: add failing tests for tribunal` (4af2fd3)
+- **AI đã sinh ra:** test kỳ vọng `role="alert"` khi vào `/dossier/abc`.
+- **Triệu chứng:** test xanh trước khi có route `/dossier` — route `*` cũ đã trả 404 cho mọi path lạ. Test không chứng minh được 404 guard trong `DossierView` (`findDossier` trả `undefined`).
+- **Cách sửa:** đã ghi chú trong báo cáo H1.2, giữ làm test chống hồi quy. _(Có thể bổ sung: kiểm tra 404 nằm trong layout — NavLink "Tuyển thủ" vẫn hiện.)_
+- **Cách phát hiện (kiểm chứng thủ công):**
+  > _(người làm lab tự viết)_
+- **Phân tích:**
+  > _(người làm lab tự viết)_
+
+---
+
+## Mục #14 — Test API swipe commit cùng implementation, không có commit "fail test" riêng
+
+- **Task / Commit:** H3.2 — `test: add failing tests for swipe deck` (8c1cad8, chỉ test client) · H3.3 — `feat: swipe api with mongoose 8` (846b02a, gồm `server/swipe.test.js`)
+- **AI đã sinh ra / đề xuất:** do lúc H3.2 chưa có MongoDB, AI tách test API sang H3.3 và viết chung với route.
+- **Triệu chứng:** WBS yêu cầu H3.2 có test API (POST 201/400, DELETE 204/404) chạy đỏ trước. Lịch sử git không chứng minh được bước đỏ (thực tế đã chạy đỏ 14/15 trước khi viết `routes/swipe.js`, nhưng không có commit riêng). Tương tự `server/appeals.test.js` nằm chung commit H1.6.
+- **Cách sửa:** ghi nhận lệch quy trình; test đã chạy xanh với Atlas (`lab4_test`).
+- **Cách phát hiện (kiểm chứng thủ công):**
+  > _(người làm lab tự viết)_
+- **Phân tích:**
+  > _(người làm lab tự viết)_
