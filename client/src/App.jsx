@@ -6,6 +6,7 @@ import SimpleForm from './form/SimpleForm.jsx';
 import ForumPage from './forum/ForumPage.jsx';
 import DossierLayout from './tribunal/DossierLayout.jsx';
 import DossierView from './tribunal/DossierView.jsx';
+import GalleryPage from './gallery/GalleryPage.jsx';
 import NotFound from './NotFound.jsx';
 import { navLinkClass } from './navLinkClass.js';
 
@@ -24,6 +25,7 @@ function RootLayout() {
           <NavLink to="/form" className={navLinkClass}>Form</NavLink>
           <NavLink to="/forum/nasa" className={navLinkClass}>Forum</NavLink>
           <NavLink to="/dossier" className={navLinkClass}>Tribunal</NavLink>
+          <NavLink to="/gallery" className={navLinkClass}>Gallery</NavLink>
         </nav>
       </header>
       <Outlet />
@@ -53,7 +55,8 @@ export default function App() {
           <Route index element={<p>Chọn một tuyển thủ</p>} />
           <Route path=":playerID" element={<DossierView />} />
         </Route>
-        <Route path="*" element={<main><NotFound /></main>} />
+        <Route path="gallery" element={<main><GalleryPage /></main>} />
+        <Route path="*"element={<main><NotFound /></main>} />
       </Route>
     </Routes>
   );
