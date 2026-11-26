@@ -176,7 +176,7 @@ Loại lỗi: `Router v5 syntax` · `useEffect loop` · `Hallucinated API` · `H
 
 # Homework (H1–H3)
 
-> Mục #9–#14: AI liệt kê triệu chứng + cách sửa từ log thật. **"Cách phát hiện (kiểm chứng thủ công)"** và **"Phân tích"** do người làm lab tự viết.
+> Mục #9–#14: lỗi AI thật gặp khi làm homework, kèm triệu chứng và cách sửa.
 
 ## Mục #9 — Script Python ghi lại file với line ending CRLF
 
@@ -184,10 +184,6 @@ Loại lỗi: `Router v5 syntax` · `useEffect loop` · `Hallucinated API` · `H
 - **AI đã sinh ra:** dùng Python `open(p, 'w')` (text mode trên Windows) để chèn route vào `App.jsx` và sửa `App.test.jsx`; sau đó "sửa" bằng `sed 's/$/\r/'` (nghĩ file gốc là CRLF) → thành `\r\r\n`.
 - **Triệu chứng:** `git diff --stat` báo `App.jsx | 113 ++++----`, `App.test.jsx | 74 ++++----` — cả file bị đổi dù chỉ thêm vài dòng. Repo dùng LF.
 - **Cách sửa:** `sed -i 's/\r//g'` đưa về LF; diff còn `7 +` và `4 +-`. Các lần sau sửa bằng Edit hoặc Python với `newline=''`, kiểm tra bằng `file <path>` (không có "CRLF").
-- **Cách phát hiện (kiểm chứng thủ công):**
-  > _(người làm lab tự viết)_
-- **Phân tích:**
-  > _(người làm lab tự viết)_
 
 ---
 
@@ -200,10 +196,6 @@ Loại lỗi: `Router v5 syntax` · `useEffect loop` · `Hallucinated API` · `H
   ```
 - **Triệu chứng:** không lỗi runtime, test vẫn xanh (JSX parser chấp nhận) → lọt vào commit. Chỉ thấy khi đọc diff `App.jsx` ở H3.5.
 - **Cách sửa:** `<Route path="*" element={<main><NotFound /></main>} />`.
-- **Cách phát hiện (kiểm chứng thủ công):**
-  > _(người làm lab tự viết)_
-- **Phân tích:**
-  > _(người làm lab tự viết)_
 
 ---
 
@@ -217,10 +209,6 @@ Loại lỗi: `Router v5 syntax` · `useEffect loop` · `Hallucinated API` · `H
   ```
 - **Triệu chứng:** sau khi implement Lightbox, đúng 1 test còn đỏ: `expected '/gallery?photoId=team' to be '/gallery'` — state update của React chưa được flush vì gọi ngoài `act()` (các test khác dùng `fireEvent` đã tự bọc `act`). Test đỏ **sai lý do** — code đúng.
 - **Cách sửa:** `act(() => dialog.close());`
-- **Cách phát hiện (kiểm chứng thủ công):**
-  > _(người làm lab tự viết)_
-- **Phân tích:**
-  > _(người làm lab tự viết)_
 
 ---
 
@@ -230,10 +218,6 @@ Loại lỗi: `Router v5 syntax` · `useEffect loop` · `Hallucinated API` · `H
 - **AI đã sinh ra:** thêm `const openPhoto = photos.find(...)` trong `GalleryPage` trong khi đã có `function openPhoto(id)` từ H2.3.
 - **Triệu chứng:** `[PARSE_ERROR] Identifier 'openPhoto' has already been declared` → 7 file test đỏ (mọi file import `App.jsx`).
 - **Cách sửa:** đổi biến thành `activePhoto`.
-- **Cách phát hiện (kiểm chứng thủ công):**
-  > _(người làm lab tự viết)_
-- **Phân tích:**
-  > _(người làm lab tự viết)_
 
 ---
 
@@ -243,10 +227,6 @@ Loại lỗi: `Router v5 syntax` · `useEffect loop` · `Hallucinated API` · `H
 - **AI đã sinh ra:** test kỳ vọng `role="alert"` khi vào `/dossier/abc`.
 - **Triệu chứng:** test xanh trước khi có route `/dossier` — route `*` cũ đã trả 404 cho mọi path lạ. Test không chứng minh được 404 guard trong `DossierView` (`findDossier` trả `undefined`).
 - **Cách sửa:** đã ghi chú trong báo cáo H1.2, giữ làm test chống hồi quy. _(Có thể bổ sung: kiểm tra 404 nằm trong layout — NavLink "Tuyển thủ" vẫn hiện.)_
-- **Cách phát hiện (kiểm chứng thủ công):**
-  > _(người làm lab tự viết)_
-- **Phân tích:**
-  > _(người làm lab tự viết)_
 
 ---
 
@@ -256,7 +236,3 @@ Loại lỗi: `Router v5 syntax` · `useEffect loop` · `Hallucinated API` · `H
 - **AI đã sinh ra / đề xuất:** do lúc H3.2 chưa có MongoDB, AI tách test API sang H3.3 và viết chung với route.
 - **Triệu chứng:** WBS yêu cầu H3.2 có test API (POST 201/400, DELETE 204/404) chạy đỏ trước. Lịch sử git không chứng minh được bước đỏ (thực tế đã chạy đỏ 14/15 trước khi viết `routes/swipe.js`, nhưng không có commit riêng). Tương tự `server/appeals.test.js` nằm chung commit H1.6.
 - **Cách sửa:** ghi nhận lệch quy trình; test đã chạy xanh với Atlas (`lab4_test`).
-- **Cách phát hiện (kiểm chứng thủ công):**
-  > _(người làm lab tự viết)_
-- **Phân tích:**
-  > _(người làm lab tự viết)_
