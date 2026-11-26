@@ -5,6 +5,7 @@ import { createDb } from './db.js';
 import { validateMessage } from './validate.js';
 import { timeRouter } from './routes/time.js';
 import { appealsRouter } from './routes/appeals.js';
+import { profilesRouter, swipeRouter } from './routes/swipe.js';
 
 export const DEFAULT_CLIENT_ORIGIN = 'http://localhost:5173';
 
@@ -46,9 +47,11 @@ export function createApp({ clientOrigin = process.env.CLIENT_ORIGIN, db = creat
     res.status(201).json(message);
   });
 
-  // Homework H1 (Mongo): cần mongoose đã connect (server.js / test helper).
+  // Homework H1 + H3 (Mongo): cần mongoose đã connect (server.js / test helper).
   app.use('/api/time', timeRouter);
   app.use('/api/appeals', appealsRouter);
+  app.use('/api/profiles', profilesRouter);
+  app.use('/api/swipe', swipeRouter);
 
   // Error middleware: Express nhận diện nhờ đủ 4 tham số, nên giữ `_next`.
   // Express 5 tự chuyển promise bị reject trong async handler tới đây.
