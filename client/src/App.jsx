@@ -4,6 +4,8 @@ import PeopleLayout from './people/PeopleLayout.jsx';
 import Skeleton from './people/Skeleton.jsx';
 import SimpleForm from './form/SimpleForm.jsx';
 import ForumPage from './forum/ForumPage.jsx';
+import DossierLayout from './tribunal/DossierLayout.jsx';
+import DossierView from './tribunal/DossierView.jsx';
 import NotFound from './NotFound.jsx';
 import { navLinkClass } from './navLinkClass.js';
 
@@ -21,6 +23,7 @@ function RootLayout() {
           <NavLink to="/people" className={navLinkClass}>Danh bạ</NavLink>
           <NavLink to="/form" className={navLinkClass}>Form</NavLink>
           <NavLink to="/forum/nasa" className={navLinkClass}>Forum</NavLink>
+          <NavLink to="/dossier" className={navLinkClass}>Tribunal</NavLink>
         </nav>
       </header>
       <Outlet />
@@ -46,6 +49,10 @@ export default function App() {
         </Route>
         <Route path="form" element={<main><SimpleForm /></main>} />
         <Route path="forum/:forumId" element={<main><ForumPage /></main>} />
+        <Route path="dossier" element={<DossierLayout />}>
+          <Route index element={<p>Chọn một tuyển thủ</p>} />
+          <Route path=":playerID" element={<DossierView />} />
+        </Route>
         <Route path="*" element={<main><NotFound /></main>} />
       </Route>
     </Routes>

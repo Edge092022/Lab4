@@ -270,3 +270,22 @@ main {
 .not-found h2 {
   margin-top: 0;
 }
+
+/* H1 Tribunal — bảng ma trận */
+.matrix {
+  border-collapse: collapse;
+  margin-bottom: 1.5rem;
+}
+
+.matrix caption {
+  text-align: left;
+  font-weight: 600;
+  padding-bottom: 0.5rem;
+}
+
+.matrix th,
+.matrix td {
+  border: 1px solid #d0d7de;
+  padding: 0.4rem 0.75rem;
+  text-align: left;
+}

@@ -17,11 +17,11 @@ describe('Root layout', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Lab 4' })).toBeInTheDocument();
   });
 
-  it('nav gốc có link tới /people, /form, /forum/nasa', () => {
+  it('nav gốc có link tới /people, /form, /forum/nasa, /dossier', () => {
     renderAt('/');
     const nav = screen.getByRole('navigation', { name: 'Điều hướng chính' });
     const hrefs = within(nav).getAllByRole('link').map((a) => a.getAttribute('href'));
-    expect(hrefs).toEqual(['/people', '/form', '/forum/nasa']);
+    expect(hrefs).toEqual(['/people', '/form', '/forum/nasa', '/dossier']);
   });
 
   it('link "Danh bạ" ở nav gốc active khi đang ở route con /people/2', () => {
