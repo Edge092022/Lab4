@@ -114,3 +114,45 @@ Appeal = { _id: string, playerID, reason, evidenceUrl, email, createdAt: string 
 - Model Mongoose `Appeal` có `timestamps: { createdAt: true, updatedAt: false }`.
 - Lỗi DB không mong đợi → error middleware → `500 { error: "Internal server error" }`.
 - Test API dùng `MONGODB_URI_TEST`, xoá collection sau mỗi test.
+
+---
+
+## H2. Photo & Evidence Gallery
+
+### Dữ liệu tĩnh — `client/src/gallery/photos.js`
+
+```ts
+Photo = {
+  id: string,                               // duy nhất, dùng trong ?photoId=
+  title: string,
+  category: "nature" | "city" | "people",
+  src: `/photos/${id}.webp`,                // file trong client/public/photos/, WebP ≤ 100KB
+  alt: string,                              // mô tả nội dung, không lặp "ảnh của..."
+  width: number, height: number,            // kích thước thật (800×600) → giữ chỗ, CLS = 0
+}
+CATEGORIES = [{ id, label }]                // nature "Thiên nhiên", city "Thành phố", people "Con người"
+```
+
+9 ảnh, mỗi category 3. Ảnh placeholder tạo bằng `npm run photos` (script `client/scripts/make-photos.mjs`, dùng `sharp`); script báo lỗi nếu file > 100KB.
+
+### URL là nguồn sự thật — `/gallery?category=<cat>&photoId=<id>`
+
+| Tình huống                                   | Kết quả                                                    |
+| -------------------------------------------- | ---------------------------------------------------------- |
+| `category` thiếu / không thuộc 3 giá trị     | Hiện cả 9 ảnh; filter "Tất cả" active                      |
+| `category` hợp lệ                            | Chỉ hiện ảnh của category đó                               |
+| `photoId` tồn tại                            | Mở `<dialog>` (`showModal()`) với ảnh đó                    |
+| `photoId` không tồn tại                      | Không mở dialog (không crash, không 404)                   |
+| `photoId` hợp lệ nhưng khác `category` đang lọc | Vẫn mở dialog (deep link ưu tiên ảnh được chỉ định)      |
+| Bấm thumbnail                                | Set `photoId`, **giữ** `category`                          |
+| Bấm filter                                   | Đổi `category`, **xoá** `photoId`                          |
+| Đóng dialog (Esc, nút đóng, click nền)       | Xoá `photoId`, giữ `category`; focus trả về thumbnail vừa bấm |
+
+**Chốt chi tiết (đề xuất):**
+
+- Không giữ bản sao category/photoId trong `useState` — chỉ đọc `useSearchParams()`.
+- Thumbnail là `<button>` (không phải link) chứa `<img>`; ảnh đầu tiên `loading="eager"`, còn lại `loading="lazy"`; luôn có `width`/`height`.
+- Filter là `<Link>` tới `?category=...`, có `aria-current="page"` khi đang chọn.
+- Mở ảnh: `setSearchParams` dạng **push** (Back đóng được dialog); đóng: **replace**.
+- Nút đóng dialog chỉ có icon `✕` → `aria-label="Đóng"`. Dialog có `aria-labelledby` trỏ tới tiêu đề ảnh.
+- Thumbnail nhận focus lại: tìm bằng `photoId` vừa đóng (không phụ thuộc ref lưu lúc bấm → đúng cả khi mở bằng deep link).
