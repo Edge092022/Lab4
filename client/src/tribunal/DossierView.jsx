@@ -3,6 +3,7 @@ import { useParams } from 'react-router';
 import { findDossier } from './dossiers.js';
 import NotFound from '../NotFound.jsx';
 import AppealForm from './AppealForm.jsx';
+import { useAppealSlaTimer } from './useAppealSlaTimer.js';
 
 const dateFormat = new Intl.DateTimeFormat('vi-VN', {
   dateStyle: 'short',
@@ -19,6 +20,20 @@ const FIELDS = [
   { key: 'penaltySeverity', label: 'Mức phạt (1–5)' },
   { key: 'penaltyDate', label: 'Ngày phạt', format: (iso) => dateFormat.format(new Date(iso)) },
 ];
+
+const APPEAL_WINDOW_MS = 48 * 60 * 60 * 1000;
+const appealDeadline = (penaltyISO) =>
+  new Date(Date.parse(penaltyISO) + APPEAL_WINDOW_MS).toISOString();
+
+// Component riêng để hook không bị gọi sau early return 404 (rules of hooks).
+function SlaCountdown({ deadlineISO }) {
+  const { expired, label } = useAppealSlaTimer(deadlineISO);
+  return (
+    <p className="sla-timer" aria-live="polite">
+      {expired ? 'Đã hết hạn kháng cáo (48 giờ).' : `Thời hạn kháng cáo còn: ${label}`}
+    </p>
+  );
+}
 
 export default function DossierView() {
   const { playerID } = useParams();
@@ -38,6 +53,7 @@ export default function DossierView() {
           </Fragment>
         ))}
       </dl>
+      <SlaCountdown deadlineISO={appealDeadline(dossier.penaltyDate)} />
       {/* key: đổi tuyển thủ → form mới, không mang dữ liệu đơn cũ sang */}
       <AppealForm key={dossier.playerID} playerID={dossier.playerID} />
     </section>
